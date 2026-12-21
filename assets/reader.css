@@ -21,7 +21,9 @@ figure{margin:1.45em 0}figcaption,.gap{font:14px/1.55 DM;color:var(--sub)}figcap
 code{font: .8em/1.6 var(--mono);background:#efede6;padding:0 .2em}pre{background:#202622;color:#f1f1e7;white-space:pre;overflow:auto;tab-size:4;border-radius:5px;font:14px/1.7 var(--mono);padding:21px 24px;margin:1.5em 0}pre code{font:inherit;background:none;padding:0}pre .c1,pre .cm{color:#b3c7b7}pre .kt,pre .k,pre .kr,pre .kd{color:#f6b18f}pre .mi,pre .mf,pre .mh,pre .s{color:#cadd91}pre .nf{color:#9fdcda}
 .eq{margin:1.2em 0;overflow-x:auto;background:#f0efe8;padding:8px 16px;font-size:20px;border-radius:4px}
 .text img.formula,.text img.symbol{height:auto;border-radius:0;max-width:none}
-.text img.formula{display:block;margin:12px auto}
+.text img.formula{display:block;margin:12px auto;max-width:100%}
+.text a.enlarge{display:block;cursor:zoom-in}
+.text a.enlarge:focus-visible{outline:1px solid var(--red)}
 .text img.symbol{display:inline-block;margin:0 .045em;font-size:.97em}
 @media(max-width:570px){.eq{padding:6px 10px}.text img.symbol{max-width:100%}}
 .nav{border-top:1px solid var(--ink);margin-top:48px;padding:23px 0;flex-wrap:wrap}
