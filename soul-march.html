@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; font-src 'self' file:; img-src 'self' file:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Soul Engine Devlog #March 2019 · Kevin Yudi Utama</title><link rel="stylesheet" href="assets/reader.css"></head>
+<body><header><a class="brand" href="index.html"><span class="mark">KY</span> Kevin Yudi Utama</a><a class="label" href="https://github.com/kevyuu">GitHub ↗</a></header>
+<main><article><a class="back" href="index.html">← All posts</a>
+ <div class="meta"><b>Graphics</b><span>/</span>09 April 2019</div><h1>Soul Engine Devlog #March 2019</h1>
+ <aside>The area light demo and a cropped arcade scene survived. The remaining images are marked in the text. <a href="https://web.archive.org/web/20230603222354/https://kevinyu.net/2019/04/09/soul-engine-devlog-march-2019/">Wayback capture, 03 Jun 2023 ↗</a></aside>
+ <div class="text">
+<p>It has been two months since my last devlog in January. I didn’t do any devlog in February due to laziness so there is not much to show on that month. I try to figure out what makes me feel lazy to continue this project, and I figure out that it is tough to debug and test the feature that I implemented. I always know that I need a better editor to do testing and debugging but unwilling to invest some time on it because it doesn’t contribute anything to the visual. Something that I learned is that debugging facility is an essential part of the development even though you might throw it away and it is not part of the end product. After I implement the editor, doing this project start to feel enjoyable again. </p>
+<p>So here is the list of things that I want to talk in this devlog:<br/>– Editor Improvement<br/>– Point Light and Spotlight<br/>– Glow Postprocess<br/>– Area Light / Emissive Material</p>
+<h2>Editor Improvement</h2>
+<p>With the help of Dear ImGUI, it is really easy to develop a quick yet decent editor. The first thing I notice that I really need is being able to load model other than the Sponza Atrium. I decided that I will implement a GLTF loader. The reason is there is a plethora of model in sketchfab that can be downloaded as GLTF model. My rendering engine doesn’t fully support all GLTF model yet, but I have tested it with a lot of GLTF model from sketchfab. </p>
+<p>Another thing I implement is a basic entity tree and manipulator for moving the entity in the editor (I use ImGuizmo for the manipulator). I used to change the position of the model in the code and recompile the code. Being able to drag and drop the entity in my editor feels really refreshing. </p>
+<h2>Spotlight and Point Light</h2>
+<p>Spotlight and point light in Soul is pretty standard. Similar to directional light, spotlight, and point light will allocate some texture regions from the shadow atlas to do shadow mapping. Spotlight will allocate one texture region and point light will allocate six texture regions, one for each face. You can think of point light as six spotlights with a 90-degree angle facing each axis. This implementation of point light proves to be problematic. </p>
+<figure><span class="gap" title="soul_HXPPF7Zcdj.jpg">Image missing from archive</span><figcaption>Notice the white line in the shadow area.</figcaption></figure>
+<p>As you can see in the image above. There are visible white seams in the shadow area. This happened when a point light samples the shadow in the edge of each cube or at the border of each texture region. When we do PCF filtering, we need to sample the neighboring pixel. Because we allocate each faces of the cube randomly in shadow atlas, we need to be careful. One pixel left on a cube face is not the same as one pixel left in the shadow atlas, specifically at the edge of a cube face. I expect this to happen when implementing the point light. Implementing the correct solution is quite hairy, so I kinda skip it. This is definitely future work for me to make point light cast the correct shadow.</p>
+<h2>Glow Postprocess</h2>
+<p>Glow in soul engine follow similar technique that is employed in Godot.  It is an effect that happened when a pixel is too bright that it bleeds to its surrounding pixels. First we extract all pixels on the screen that have brightness more than a certain value that is set by the user. Then, we do gaussian blur multiple times. Each time to half of the resolution of the original image. Then the user can choose which level of blur contributes to the final image.</p>
+<figure><span class="gap" title="soul_aM9ccb6xtB.jpg">Image missing from archive</span><figcaption>Original Image<br/></figcaption></figure>
+<figure><span class="gap" title="qrenderdoc_VFP5VstLJj.png">Image missing from archive</span><figcaption>Extract bright area</figcaption></figure>
+<ul class="gallery" data-carousel-extra='{"blog_id":1,"permalink":"https:\/\/kevinyu.net\/2019\/04\/09\/soul-engine-devlog-march-2019\/"}'><li><figure><span class="gap" title="qrenderdoc_huCCPeNcAJ-1.png">Image missing from archive</span><figcaption>Level 1</figcaption></figure></li><li><figure><span class="gap" title="qrenderdoc_U7yJjULIPT-1.png">Image missing from archive</span><figcaption>Level 2</figcaption></figure></li><li><figure><span class="gap" title="qrenderdoc_mtkQb88KA4-1.png">Image missing from archive</span><figcaption>Level 3</figcaption></figure></li><li><figure><span class="gap" title="qrenderdoc_fqq6Ic9fsG-1.png">Image missing from archive</span><figcaption>Level 4</figcaption></figure></li><li><figure><span class="gap" title="qrenderdoc_J5e5UMNa7D-1.png">Image missing from archive</span><figcaption>Level 5</figcaption></figure></li><li><figure><span class="gap" title="qrenderdoc_Qsg1ojhQcw-1.png">Image missing from archive</span><figcaption>Level 6<br/></figcaption></figure></li></ul>
+<p>Above is the image of Gaussian blur of different levels</p>
+<figure><span class="gap" title="qrenderdoc_rAZoDLSE5M.png">Image missing from archive</span><figcaption>Final result: Original Image + Blurred image</figcaption></figure>
+<p>This is something that is quite easy to implement, yet it gives a lot of wow effect.</p>
+<h2>Area Light / Emissive Material</h2>
+<p>Personally, I think this is the most exciting feature that I implemented recently. One thing that is nice with Voxel GI is that it is easy to implement area light, albeit not accurate. Area light in soul engine is just an emissive material, so it can be any arbitrary shapes and volumes. Adding area light is as simple as adding the emissive value into the voxel during ‘voxel light injection’ pass.</p>
+<h2>Showcase</h2>
+<figure><video aria-label="Soul area light demonstration" controls="" preload="metadata" src="assets/area-light.mp4"></video><figcaption>Area Light<br/></figcaption></figure>
+<figure><img alt="Arcade machine with neon lighting" loading="lazy" src="assets/arcade.jpg"/><figcaption>Arcade machine (<a href="https://sketchfab.com/3d-models/arcade-machine-444b485039474d818aa661ca13ff4dff" rel="noreferrer">Source</a>) and Neon (<a href="https://sketchfab.com/3d-models/neon-07c12f2505864ea68f001e36baf67224" rel="noreferrer">Source</a>)</figcaption></figure>
+<figure><span class="gap" title="vcDVcfhkG0.jpg">Image missing from archive</span><figcaption>Pont Light and Spotlight</figcaption></figure>
+<figure><span class="gap" title="ybYmvZpYC7.jpg">Image missing from archive</span><figcaption> Glow</figcaption></figure>
+<p>By now, I am sure you can guess how much I like glow. Okay Thanks for reading.</p>
+<h2>Reference</h2>
+<ul><li>Distance and angle attenuation function for point light and spot light follow google’s <a href="https://github.com/google/filament" rel="noreferrer">filament</a> and frostbite <a href="https://seblagarde.files.wordpress.com/2015/07/course_notes_moving_frostbite_to_pbr_v32.pdf" rel="noreferrer">course note</a></li><li>Voxel cone tracing for area light. I get inspiration from <a href="https://github.com/google/filament" rel="noreferrer">here.</a></li></ul>
+
+
+
+</div><nav class="nav"><a href="atomics.html">← Previous</a><a href="index.html">All posts</a><a href="soul-january.html">Next post →</a></nav></article></main>
+<footer><span>Kevin Yudi Utama &nbsp; / &nbsp; Notes on my curiosity</span><a href="#top">Back to top ↑</a></footer></body></html>
